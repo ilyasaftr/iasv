@@ -14,6 +14,11 @@ const injectSource = fs.readFileSync(
   path.join(__dirname, "..", "extension", "shared", "inject.js"),
   "utf8"
 );
+const whatsappGuardSource = fs.readFileSync(
+  path.join(__dirname, "..", "extension", "shared", "whatsapp-guard.js"),
+  "utf8"
+);
+const zlib = require("node:zlib");
 
 const makeEnv = (hostname) => {
   const calls = { fetch: [], xhrSend: [], beacon: [], socketSend: [], posted: [] };
@@ -90,9 +95,12 @@ const makeEnv = (hostname) => {
     Event,
     setTimeout,
     clearTimeout,
+    crypto: globalThis.crypto,
+    DecompressionStream: globalThis.DecompressionStream,
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(whatsappGuardSource, sandbox);
   vm.runInContext(injectSource, sandbox);
 
   const emitMessage = (data) => {
@@ -287,18 +295,162 @@ test("interceptor announces ready for the state handshake", async () => {
   );
 });
 
-test("whatsapp status read WebSocket text blocks", async () => {
+// --- WhatsApp Noise-frame tests -------------------------------------------
+// Simulate WhatsApp Web: it imports a raw AES-GCM encrypt-only key (which the
+// guard captures), then sends length-prefixed Noise frames whose plaintext is
+// a flags byte plus a binary stanza.
+
+const WA_TOKEN = { iq: 25, receipt: 7, type: 4, read: 42, played: 202, delivery: 123 };
+
+const waStanza = (tagByte, typeBytes) => {
+  // <receipt to="1234@s.whatsapp.net" id="ABC" type="...">
+  // listSize = 1 tag + 3 attribute pairs = 7
+  return new Uint8Array([
+    7,
+    tagByte,
+    17, // to
+    250, 252, 4, 0x31, 0x32, 0x33, 0x34, 3, // JID pair: "1234" + s.whatsapp.net
+    8, // id
+    252, 3, 0x41, 0x42, 0x43, // "ABC"
+    WA_TOKEN.type,
+    ...typeBytes,
+  ]);
+};
+
+const waSetup = async () => {
   const env = makeEnv("web.whatsapp.com");
-  const socket = new env.window.WebSocket("wss://web.whatsapp.com/ws");
-  socket.send('<message to="status@broadcast" type="read"><receipt /></message>');
-  assert.equal(env.calls.socketSend.length, 0);
+  const keyBytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  // WhatsApp imports its Noise write key; the guard hook captures a copy.
+  await globalThis.crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, [
+    "encrypt",
+  ]);
+  const key = await globalThis.crypto.subtle.importKey(
+    "raw",
+    keyBytes,
+    "AES-GCM",
+    false,
+    ["encrypt", "decrypt"]
+  );
+  const iv = (counter) => {
+    const bytes = new Uint8Array(12);
+    new DataView(bytes.buffer).setUint32(8, counter);
+    return bytes;
+  };
+  const frame = async (counter, plaintext) => {
+    const ciphertext = new Uint8Array(
+      await globalThis.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: iv(counter) },
+        key,
+        plaintext
+      )
+    );
+    const out = new Uint8Array(3 + ciphertext.length);
+    out[0] = (ciphertext.length >> 16) & 0xff;
+    out[1] = (ciphertext.length >> 8) & 0xff;
+    out[2] = ciphertext.length & 0xff;
+    out.set(ciphertext, 3);
+    return out;
+  };
+  const plainFrame = (counter, stanza) =>
+    frame(counter, new Uint8Array([0, ...stanza]));
+  const decryptSent = async (sent, counter) => {
+    const bytes = new Uint8Array(sent);
+    const length = (bytes[0] << 16) | (bytes[1] << 8) | bytes[2];
+    const plaintext = await globalThis.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: iv(counter) },
+      key,
+      bytes.subarray(3, 3 + length)
+    );
+    return new Uint8Array(plaintext);
+  };
+  const socket = new env.window.WebSocket("wss://web.whatsapp.com/ws/chat");
+  const waitForSent = async (count) => {
+    for (let i = 0; i < 100 && env.calls.socketSend.length < count; i += 1) {
+      await tick();
+    }
+    assert.equal(env.calls.socketSend.length, count);
+  };
+  return { env, socket, frame, plainFrame, decryptSent, waitForSent };
+};
+
+test("whatsapp read receipt frame is rewritten to iq, same counter", async () => {
+  const { env, socket, plainFrame, decryptSent, waitForSent } = await waSetup();
+  const stanza = waStanza(WA_TOKEN.receipt, [WA_TOKEN.read]);
+  socket.send((await plainFrame(0, stanza)).buffer);
+  await waitForSent(1);
+  const plaintext = await decryptSent(env.calls.socketSend[0], 0);
+  assert.equal(plaintext[0], 0); // flags
+  assert.equal(plaintext[1], 7); // list size unchanged
+  assert.equal(plaintext[2], WA_TOKEN.iq); // tag rewritten receipt -> iq
+  assert.deepEqual(plaintext.subarray(3), stanza.subarray(2));
 });
 
-test("whatsapp unrelated WebSocket payload passes", async () => {
+test("whatsapp status read-self receipt (double-byte token) blocks", async () => {
+  const { env, socket, plainFrame, decryptSent, waitForSent } = await waSetup();
+  // type="read-self" is dictionary 0, index 0.
+  const stanza = waStanza(WA_TOKEN.receipt, [236, 0]);
+  socket.send((await plainFrame(0, stanza)).buffer);
+  await waitForSent(1);
+  const plaintext = await decryptSent(env.calls.socketSend[0], 0);
+  assert.equal(plaintext[2], WA_TOKEN.iq);
+});
+
+test("whatsapp delivery receipt passes byte-identical", async () => {
+  const { env, socket, plainFrame, waitForSent } = await waSetup();
+  const sent = await plainFrame(0, waStanza(WA_TOKEN.receipt, [WA_TOKEN.delivery]));
+  socket.send(sent.buffer);
+  await waitForSent(1);
+  assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), sent);
+});
+
+test("whatsapp counter advances across mixed frames", async () => {
+  const { env, socket, plainFrame, decryptSent, waitForSent } = await waSetup();
+  const message = await plainFrame(0, waStanza(19, [123])); // message-ish node
+  const receipt = await plainFrame(1, waStanza(WA_TOKEN.receipt, [WA_TOKEN.read]));
+  socket.send(message.buffer);
+  socket.send(receipt.buffer);
+  await waitForSent(2);
+  assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), message);
+  const plaintext = await decryptSent(env.calls.socketSend[1], 1);
+  assert.equal(plaintext[2], WA_TOKEN.iq);
+});
+
+test("whatsapp compressed read receipt blocks", async () => {
+  const { env, socket, frame, decryptSent, waitForSent } = await waSetup();
+  const stanza = waStanza(WA_TOKEN.receipt, [WA_TOKEN.read]);
+  const compressed = zlib.deflateSync(stanza);
+  const sent = await frame(0, new Uint8Array([2, ...compressed]));
+  socket.send(sent.buffer);
+  await waitForSent(1);
+  const plaintext = await decryptSent(env.calls.socketSend[0], 0);
+  assert.equal(plaintext[0], 0); // resent uncompressed
+  assert.equal(plaintext[2], WA_TOKEN.iq);
+});
+
+test("whatsapp disabled passes receipts and resyncs after re-enable", async () => {
+  const { env, socket, plainFrame, decryptSent, waitForSent } = await waSetup();
+  env.emitMessage({ source: "igav", type: "state", enabled: false });
+  const first = await plainFrame(0, waStanza(WA_TOKEN.receipt, [WA_TOKEN.read]));
+  socket.send(first.buffer);
+  await waitForSent(1);
+  assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), first);
+  env.emitMessage({ source: "igav", type: "state", enabled: true });
+  const second = await plainFrame(1, waStanza(WA_TOKEN.receipt, [WA_TOKEN.read]));
+  socket.send(second.buffer);
+  await waitForSent(2);
+  const plaintext = await decryptSent(env.calls.socketSend[1], 1);
+  assert.equal(plaintext[2], WA_TOKEN.iq);
+});
+
+test("whatsapp frame without captured key passes through", async () => {
   const env = makeEnv("web.whatsapp.com");
-  const socket = new env.window.WebSocket("wss://web.whatsapp.com/ws");
-  socket.send('{"type":"chat","body":"hello"}');
+  const socket = new env.window.WebSocket("wss://web.whatsapp.com/ws/chat");
+  const junk = new Uint8Array([0, 0, 4, 1, 2, 3, 4]);
+  socket.send(junk.buffer);
+  await tick();
+  await tick();
   assert.equal(env.calls.socketSend.length, 1);
+  assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), junk);
 });
 
 test("non-supported host passes through", async () => {

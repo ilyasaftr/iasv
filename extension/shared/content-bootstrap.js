@@ -102,9 +102,9 @@
     }
   };
 
-  const injectScript = () => {
+  const injectScript = (path) => {
     const script = document.createElement("script");
-    script.src = api.runtime.getURL("shared/inject.js");
+    script.src = api.runtime.getURL(path);
     script.async = false;
     script.onload = () => script.remove();
     script.onerror = () => script.remove();
@@ -125,7 +125,10 @@
     // Assume MV3 and rely on the MAIN world registration.
   }
   if (manifestVersion === 2) {
-    injectScript();
+    // async=false keeps execution order: guard first, then the interceptor
+    // that installs it on WhatsApp Web.
+    injectScript("shared/whatsapp-guard.js");
+    injectScript("shared/inject.js");
   }
 
   getStorage().then((current) => {
