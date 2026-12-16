@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloca los senhals d'istòria vista e los recebuts de lectura sus Instagram, Facebook e WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ACTIVAT"
+  },
+  "power_off": {
+    "message": "DESACTIVAT"
+  },
+  "blocked_so_far": {
+    "message": "Blocat fins ara"
+  },
+  "blocked_copy": {
+    "message": "Los senhals de vista e los recebuts de lectura son blocats, aital vòstras vistas demòran privadas."
+  }
+}

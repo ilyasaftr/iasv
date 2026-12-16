@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloquia señales de story vista y confirmaciones de llectura n'Instagram, Facebook y WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ENCENDÍU"
+  },
+  "power_off": {
+    "message": "APAGÁU"
+  },
+  "blocked_so_far": {
+    "message": "Bloquiao hasta agora"
+  },
+  "blocked_copy": {
+    "message": "Les señales de vistu y les confirmaciones de llectura bloquiáronse, pa que les tos vistes sigan privaes."
+  }
+}

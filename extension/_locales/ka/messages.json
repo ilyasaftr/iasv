@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "დაბლოკეთ ისტორიის ნახვის სიგნალები და წაკითხვის დადასტურებები Instagram-ში, Facebook-სა და WhatsApp Web-ში."
+  },
+  "power_on": {
+    "message": "ჩართული"
+  },
+  "power_off": {
+    "message": "გამორთული"
+  },
+  "blocked_so_far": {
+    "message": "დაბლოკილია ამ დრომდე"
+  },
+  "blocked_copy": {
+    "message": "ნახვის სიგნალები და წაკითხვის დადასტურებები დაბლოკილია, ამიტომ თქვენი ნახვები კონფიდენციალური რჩება."
+  }
+}

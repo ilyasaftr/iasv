@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloche i segnâi di story viodude e lis confermis di leture su Instagram, Facebook e WhatsApp Web."
+  },
+  "power_on": {
+    "message": "IMPÎT"
+  },
+  "power_off": {
+    "message": "DISTUDÂT"
+  },
+  "blocked_so_far": {
+    "message": "Blocât fin cumò"
+  },
+  "blocked_copy": {
+    "message": "I segnâi di viodude e lis confermis di leture a son blocâts, cussì lis tôs viodudis a restin privadis."
+  }
+}

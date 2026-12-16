@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook ᱟᱨ WhatsApp Web ᱨᱮ ᱠᱟᱹᱦᱱᱤ ᱧᱮᱞ ᱪᱤᱱᱦᱟᱹ ᱟᱨ ᱯᱟᱲᱦᱟᱣ ᱨᱚᱥᱤᱫ ᱠᱚ ᱵᱚᱸᱫᱚᱢᱮ।"
+  },
+  "power_on": {
+    "message": "ᱡᱟᱹᱞᱟᱜ"
+  },
+  "power_off": {
+    "message": "ᱵᱚᱸᱫ"
+  },
+  "blocked_so_far": {
+    "message": "ᱱᱤᱛ ᱫᱷᱟᱹᱵᱤᱡ ᱵᱚᱸᱫ"
+  },
+  "blocked_copy": {
+    "message": "ᱧᱮᱞ ᱪᱤᱱᱦᱟᱹ ᱟᱨ ᱯᱟᱲᱦᱟᱣ ᱨᱚᱥᱤᱫ ᱠᱚ ᱵᱚᱸᱫ ᱢᱮᱱᱟᱜᱟ, ᱚᱱᱟᱛᱮ ᱟᱢᱟᱜ ᱧᱮᱞ ᱠᱚ ᱩᱠᱩᱨᱩᱜ ᱛᱟᱦᱮᱸᱱᱟ।"
+  }
+}

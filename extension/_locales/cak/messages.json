@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Taq'ataj ri retalil richin tz'eton story chuqa' retalil sik'in pa Instagram, Facebook, WhatsApp Web."
+  },
+  "power_on": {
+    "message": "K'O"
+  },
+  "power_off": {
+    "message": "MANÄQ"
+  },
+  "blocked_so_far": {
+    "message": "Ri e q'atatajnäq wakami"
+  },
+  "blocked_copy": {
+    "message": "Ri retalil tz'eton chuqa' retalil sik'in e q'atatajnäq, roma ri' man e tzijox ta ri atz'eton."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloqueya sinyal de story vista y confirmazions de lectura en Instagram, Facebook y WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ACTIVO"
+  },
+  "power_off": {
+    "message": "INACTIVO"
+  },
+  "blocked_so_far": {
+    "message": "Bloqueyau dica agora"
+  },
+  "blocked_copy": {
+    "message": "As sinyals de vista y as confirmazions de lectura se bloqueyan, pa que as tuyas vistas sigan privadas."
+  }
+}

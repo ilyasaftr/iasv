@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blokkearje story-sjoen signalen en lêzen befêstigings op Instagram, Facebook en WhatsApp Web."
+  },
+  "power_on": {
+    "message": "OAN"
+  },
+  "power_off": {
+    "message": "ÚT"
+  },
+  "blocked_so_far": {
+    "message": "Oant no ta blokkearre"
+  },
+  "blocked_copy": {
+    "message": "Sjoen-signalen en lêzen befêstigings wurde blokkearre, sadat jo besjen privee bliuwt."
+  }
+}

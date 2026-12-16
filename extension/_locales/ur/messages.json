@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram، Facebook اور WhatsApp Web پر اسٹوری دیکھنے کے سگنلز اور پڑھنے کی رسیدیں روکیں۔"
+  },
+  "power_on": {
+    "message": "آن"
+  },
+  "power_off": {
+    "message": "آف"
+  },
+  "blocked_so_far": {
+    "message": "اب تک روکا گیا"
+  },
+  "blocked_copy": {
+    "message": "دیکھنے کے سگنلز اور پڑھنے کی رسیدیں روکی گئی ہیں، اس لیے آپ کے دیکھنے نجی رہتے ہیں۔"
+  }
+}

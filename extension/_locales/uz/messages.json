@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook va WhatsApp Web’da hikoya ko‘rilgani signallari va o‘qilganlik kvitansiyalarini bloklang."
+  },
+  "power_on": {
+    "message": "YOQILGAN"
+  },
+  "power_off": {
+    "message": "O‘CHIRILGAN"
+  },
+  "blocked_so_far": {
+    "message": "Hozirgacha bloklandi"
+  },
+  "blocked_copy": {
+    "message": "Ko‘rilganlik signallari va o‘qilganlik kvitansiyalari bloklangan, shuning uchun ko‘rishlaringiz maxfiy qoladi."
+  }
+}

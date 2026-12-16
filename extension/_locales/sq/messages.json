@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blloko sinjalet e historisë së parë dhe faturat e leximit në Instagram, Facebook dhe WhatsApp Web."
+  },
+  "power_on": {
+    "message": "NDEZUR"
+  },
+  "power_off": {
+    "message": "FIKUR"
+  },
+  "blocked_so_far": {
+    "message": "Bllokuar deri tani"
+  },
+  "blocked_copy": {
+    "message": "Sinjalet e parë dhe faturat e leximit janë bllokuar, kështu shikimet tuaja mbeten private."
+  }
+}

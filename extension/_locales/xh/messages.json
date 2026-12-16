@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Vala iimpawu zokubonwa kwebali kunye neerisithi zokufunda ku-Instagram, Facebook, nakwi-WhatsApp Web."
+  },
+  "power_on": {
+    "message": "IVULIWE"
+  },
+  "power_off": {
+    "message": "IVALIWE"
+  },
+  "blocked_so_far": {
+    "message": "Kuvalwe ukuza kuthi ga ngoku"
+  },
+  "blocked_copy": {
+    "message": "Iimpawu zokubonwa kunye neerisithi zokufunda zivaliwe, ngoko ke ukubukela kwakho kuhlala kuyimfihlo."
+  }
+}

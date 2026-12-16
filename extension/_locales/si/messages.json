@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook සහ WhatsApp Web හි කතා බැලූ සංඥා සහ කියවූ රිසිට්පත් අවහිර කරන්න."
+  },
+  "power_on": {
+    "message": "ක්‍රියාත්මකයි"
+  },
+  "power_off": {
+    "message": "අක්‍රියයි"
+  },
+  "blocked_so_far": {
+    "message": "මේ දක්වා අවහිර කර ඇත"
+  },
+  "blocked_copy": {
+    "message": "බැලූ සංඥා සහ කියවූ රිසිට්පත් අවහිර කර ඇති බැවින් ඔබේ බැලීම් පෞද්ගලිකව පවතී."
+  }
+}

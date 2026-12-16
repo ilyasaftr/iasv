@@ -3,7 +3,7 @@
     "message": "Instagram Anonymous Story Viewer (IASV)"
   },
   "ext_description": {
-    "message": "Keep your Instagram story views private by blocking seen updates."
+    "message": "Blocați semnalele de vizualizare a poveștilor și confirmările de citire pe Instagram, Facebook și WhatsApp Web."
   },
   "power_on": {
     "message": "PORNIT"
@@ -15,6 +15,6 @@
     "message": "Blocate până acum"
   },
   "blocked_copy": {
-    "message": "Am blocat confirmările de vizualizare pentru a păstra anonimatul."
+    "message": "Semnalele de vizualizare și confirmările de citire sunt blocate, astfel încât vizualizările dvs. rămân private."
   }
 }

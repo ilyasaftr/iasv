@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloccar signals da story visida e quittanzas da leger sin Instagram, Facebook e WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ACTIV"
+  },
+  "power_off": {
+    "message": "INACTIV"
+  },
+  "blocked_so_far": {
+    "message": "Bloccà fin ussa"
+  },
+  "blocked_copy": {
+    "message": "Signals da visida e quittanzas da leger èn bloccads, uschia restan tias vistas privatas."
+  }
+}

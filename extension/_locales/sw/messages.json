@@ -3,7 +3,7 @@
     "message": "Instagram Anonymous Story Viewer (IASV)"
   },
   "ext_description": {
-    "message": "Keep your Instagram story views private by blocking seen updates."
+    "message": "Zuia ishara za kuona story na stakabadhi za kusoma kwenye Instagram, Facebook na WhatsApp Web."
   },
   "power_on": {
     "message": "IMEWASHWA"
@@ -15,6 +15,6 @@
     "message": "Zimezuiliwa hadi sasa"
   },
   "blocked_copy": {
-    "message": "Tumezuia taarifa ya 'kuonekana' ili uweze kutazama stori bila kujulikana."
+    "message": "Ishara za kuona na stakabadhi za kusoma zimezuiwa, kwa hiyo utazamaji wako unabaki wa faragha."
   }
 }

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook နှင့် WhatsApp Web တွင် story ကြည့်ပြီးကြောင်း အချက်ပြမှုများနှင့် ဖတ်ပြီးကြောင်း အတည်ပြုချက်များကို ပိတ်ဆို့ပါ။"
+  },
+  "power_on": {
+    "message": "ဖွင့်"
+  },
+  "power_off": {
+    "message": "ပိတ်"
+  },
+  "blocked_so_far": {
+    "message": "ယခုအထိ ပိတ်ဆို့ပြီး"
+  },
+  "blocked_copy": {
+    "message": "ကြည့်ပြီးကြောင်း အချက်ပြမှုများနှင့် ဖတ်ပြီးကြောင်း အတည်ပြုချက်များကို ပိတ်ဆို့ထားသောကြောင့် သင့်ကြည့်ရှုမှုများ လျှို့ဝှက်နေပါသည်။"
+  }
+}

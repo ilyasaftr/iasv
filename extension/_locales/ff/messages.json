@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Haɗ signaluuji yi'ugol story e tabitinooji janngugol e Instagram, Facebook e WhatsApp Web."
+  },
+  "power_on": {
+    "message": "FUDDII"
+  },
+  "power_off": {
+    "message": "DARTII"
+  },
+  "blocked_so_far": {
+    "message": "Ko haɗaa haa jooni"
+  },
+  "blocked_copy": {
+    "message": "Signaluuji yi'ugol e tabitinooji janngugol ina haɗaa, ko noon yi'ugol maa heddotoo sirru."
+  }
+}
