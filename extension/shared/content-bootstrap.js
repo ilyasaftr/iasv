@@ -10,6 +10,9 @@
   const STORAGE_ENABLED = "enabled_instagram";
   const STORAGE_BLOCKED = "blocked_instagram";
   let queue = Promise.resolve();
+  // null until storage resolves; the interceptor defaults to enabled, which
+  // matches the stored default, and corrects itself when state arrives.
+  let currentEnabled = null;
 
   const getStorage = () =>
     new Promise((resolve) => {
@@ -62,6 +65,43 @@
     });
   };
 
+  const sendState = () => {
+    if (currentEnabled === null) return;
+    try {
+      window.postMessage(
+        { source: "igav", type: "state", enabled: currentEnabled },
+        "*"
+      );
+    } catch (_e) {
+      // Ignore messaging errors.
+    }
+  };
+
+  const setupMessageListener = () => {
+    window.addEventListener("message", (event) => {
+      if (event.source !== window) return;
+      const data = event.data || {};
+      if (data.source !== "igav") return;
+      if (data.type === "blocked") {
+        incrementBlocked();
+      } else if (data.type === "ready") {
+        sendState();
+      }
+    });
+  };
+
+  const setupStorageListener = () => {
+    try {
+      api.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local" || !changes[STORAGE_ENABLED]) return;
+        currentEnabled = changes[STORAGE_ENABLED].newValue !== false;
+        sendState();
+      });
+    } catch (_e) {
+      // Ignore storage listener errors.
+    }
+  };
+
   const injectScript = () => {
     const script = document.createElement("script");
     script.src = api.runtime.getURL("shared/inject.js");
@@ -71,19 +111,25 @@
     (document.head || document.documentElement).appendChild(script);
   };
 
-  const setupCounterListener = () => {
-    window.addEventListener("message", (event) => {
-      if (event.source !== window) return;
-      const data = event.data || {};
-      if (data.source !== "igav" || data.type !== "blocked") return;
-      incrementBlocked();
-    });
-  };
+  setupMessageListener();
+  setupStorageListener();
+
+  // MV3 registers inject.js directly as a MAIN world content script, so only
+  // MV2 (Firefox) needs the script tag. Inject synchronously at
+  // document_start, without waiting for storage, so the interceptor patches
+  // fetch/XHR before page code captures the originals.
+  let manifestVersion = 3;
+  try {
+    manifestVersion = api.runtime.getManifest().manifest_version;
+  } catch (_e) {
+    // Assume MV3 and rely on the MAIN world registration.
+  }
+  if (manifestVersion === 2) {
+    injectScript();
+  }
 
   getStorage().then((current) => {
-    if (current[STORAGE_ENABLED]) {
-      setupCounterListener();
-      injectScript();
-    }
+    currentEnabled = current[STORAGE_ENABLED] !== false;
+    sendState();
   });
 })();

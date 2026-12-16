@@ -36,18 +36,18 @@
         "*://*.facebook.com/*",
         "*://web.whatsapp.com/*"
       ],
-      "js": ["shared/content-bootstrap.js"],
-      "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
+      "js": ["shared/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
     {
-      "resources": ["shared/inject.js"],
       "matches": [
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
         "*://web.whatsapp.com/*"
-      ]
+      ],
+      "js": ["shared/content-bootstrap.js"],
+      "run_at": "document_start"
     }
   ]
 }
