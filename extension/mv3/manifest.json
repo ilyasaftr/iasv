@@ -36,7 +36,7 @@
         "*://*.facebook.com/*",
         "*://web.whatsapp.com/*"
       ],
-      "js": ["shared/inject.js"],
+      "js": ["shared/whatsapp-guard.js", "shared/inject.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },

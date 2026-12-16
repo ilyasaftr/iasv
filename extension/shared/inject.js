@@ -43,13 +43,13 @@
           /Stories\w*Seen\w*Mutation|Story\w*Seen\w*Mutation|storiesUpdateSeenState|direct_message_thread_update_seen_state|stories_record_view|story_view|story_seen|view_seen_at|viewSeenAt/i,
       },
       {
+        // Read receipts travel inside Noise-encrypted WebSocket frames and
+        // are handled by whatsapp-guard.js, not by the HTTP patterns below.
         name: "whatsapp",
         hostPattern: /^web\.whatsapp\.com$/i,
         graphQLPatterns: [],
         urlPatterns: /a^/,
         bodyPatterns: /a^/,
-        socketPatterns:
-          /\b(read|receipt|presence)\b|status@broadcast|sendReadStatus|readStatus/i,
       },
     ],
   };
@@ -227,38 +227,6 @@
     return bodyToString(body);
   };
 
-  const socketDataToString = (data) => {
-    if (!data) return "";
-    if (typeof data === "string") return data;
-    if (typeof TextDecoder === "undefined") return "";
-    try {
-      if (isArrayBuffer(data)) {
-        return decodeBytes(
-          new Uint8Array(data, 0, Math.min(data.byteLength, config.maxInspectBytes))
-        );
-      }
-      if (ArrayBuffer.isView(data)) {
-        const length = Math.min(data.byteLength, config.maxInspectBytes);
-        return decodeBytes(new Uint8Array(data.buffer, data.byteOffset, length));
-      }
-    } catch (e) {
-      log("Error decoding WebSocket payload:", e);
-    }
-    return "";
-  };
-
-  const shouldBlockSocketData = (data) => {
-    if (!enabled || !platform || platform.name !== "whatsapp") return false;
-    const payload = socketDataToString(data);
-    if (!payload) return false;
-    try {
-      return platform.socketPatterns.test(payload);
-    } catch (e) {
-      log("Error checking WebSocket payload:", e);
-      return false;
-    }
-  };
-
   const fakeFetchResponse = () =>
     new Response(FAKE_GRAPHQL_BODY, {
       status: 200,
@@ -423,42 +391,21 @@
     };
   }
 
-  const originalWebSocket = window.WebSocket;
-  if (originalWebSocket) {
-    const WrappedWebSocket = function (...args) {
-      const socket = new originalWebSocket(...args);
-      const originalSend = socket.send;
-      try {
-        socket.send = function (...sendArgs) {
-          try {
-            if (shouldBlockSocketData(sendArgs[0])) {
-              log("Blocked WebSocket story seen tracking request");
-              notifyBlocked();
-              return;
-            }
-          } catch (e) {
-            log("Error in WebSocket send override:", e);
-          }
-          return originalSend.apply(socket, sendArgs);
-        };
-      } catch (e) {
-        log("Error wrapping WebSocket send:", e);
-      }
-      return socket;
-    };
-
+  let whatsappGuardInstalled = false;
+  if (
+    platform &&
+    platform.name === "whatsapp" &&
+    window.__igav_whatsapp_guard &&
+    typeof window.__igav_whatsapp_guard.install === "function"
+  ) {
     try {
-      Object.setPrototypeOf(WrappedWebSocket, originalWebSocket);
-      WrappedWebSocket.prototype = originalWebSocket.prototype;
-      ["CONNECTING", "OPEN", "CLOSING", "CLOSED"].forEach((key) => {
-        Object.defineProperty(WrappedWebSocket, key, {
-          value: originalWebSocket[key],
-          enumerable: true,
-        });
+      whatsappGuardInstalled = window.__igav_whatsapp_guard.install({
+        isEnabled: () => enabled,
+        notifyBlocked,
+        log,
       });
-      window.WebSocket = WrappedWebSocket;
     } catch (e) {
-      log("Error installing WebSocket override:", e);
+      log("Error installing WhatsApp guard:", e);
     }
   }
 
@@ -484,7 +431,7 @@
         });
       }
 
-      if (originalWebSocket && window.WebSocket) {
+      if (whatsappGuardInstalled && window.WebSocket) {
         Object.defineProperty(window, "WebSocket", {
           value: window.WebSocket,
           writable: false,
