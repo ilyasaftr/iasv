@@ -1,4 +1,11 @@
-// Injected into page context to block story view tracking
+// Injected into page context to block story view tracking.
+// On MV3 this file is registered directly as a MAIN world content script at
+// document_start; on MV2 (Firefox) content-bootstrap.js injects it via a
+// script tag, also at document_start. Either way it must patch fetch/XHR
+// before page code captures the originals, so it starts enabled and only
+// turns off when the isolated-world bootstrap reports the stored toggle.
+// Story-seen requests happen long after page load, by which time the stored
+// state has arrived.
 (function () {
   "use strict";
 
@@ -9,24 +16,31 @@
 
   const config = {
     debug: false,
-    maxSocketInspectBytes: 65536,
+    maxInspectBytes: 65536,
     platforms: [
       {
         name: "instagram",
         hostPattern: /(^|\.)instagram\.com$/i,
         graphQLPatterns: [/\/api\/graphql/i, /\/graphql\//i, /graphql\/query/i],
         urlPatterns:
-          /media\/seen|api\/v1\/stories\/seen|stories_record_view|StoriesViewEvent/i,
+          /media\/seen|api\/v1\/stories\/(?:reel\/)?seen|stories\/reel\/seen|stories_record_view|StoriesViewEvent/i,
+        // Polaris\w*Seen\w*Mutation covers PolarisStoriesV3SeenMutation,
+        // PolarisStoriesV3SeenDirectMutation, PolarisAPIReelSeenMutation and
+        // PolarisAPIReelSeenDirectMutation, plus future renames in that shape.
         bodyPatterns:
-          /view_seen_at|viewSeenAt|mark_seen|stories_seen|PolarisStoriesV3SeenMutation|StoriesViewEventRequestMutation|story_reel_view/i,
+          /Polaris\w*Seen\w*Mutation|view_seen_at|viewSeenAt|mark_seen|stories_seen|StoriesViewEventRequestMutation|story_reel_view/i,
       },
       {
         name: "facebook",
         hostPattern: /(^|\.)facebook\.com$/i,
         graphQLPatterns: [/\/api\/graphql/i, /\/graphql/i],
-        urlPatterns: /stories_record_view|StoriesViewEvent/i,
+        urlPatterns: /stories_record_view|StoriesViewEvent|stories\/reel\/seen/i,
+        // Stories\w*Seen\w*Mutation covers storiesUpdateSeenStateMutation,
+        // StoriesReaderUpdateSeenStateMutation and CometStoriesSeenMutation;
+        // Story\w*Seen\w*Mutation covers DirectStorySeenMutation and
+        // StoryCardSeenMutation.
         bodyPatterns:
-          /StoriesViewEvent|StoriesViewEventRequestMutation|storiesUpdateSeenStateMutation|direct_message_thread_update_seen_state|stories_record_view|story_view|story_seen|view_seen_at|viewSeenAt/i,
+          /Stories\w*Seen\w*Mutation|Story\w*Seen\w*Mutation|storiesUpdateSeenState|direct_message_thread_update_seen_state|stories_record_view|story_view|story_seen|view_seen_at|viewSeenAt/i,
       },
       {
         name: "whatsapp",
@@ -40,22 +54,44 @@
     ],
   };
 
+  const FAKE_GRAPHQL_BODY = JSON.stringify({
+    data: {},
+    extensions: { is_final: true },
+  });
+
+  let enabled = true;
+
   const log = (...args) => {
     if (config.debug) {
       console.log("[Instagram Anonymous Story Viewer]", ...args);
     }
   };
 
-  const notifyBlocked = () => {
+  const postToBootstrap = (type) => {
     try {
-      window.postMessage({ source: "igav", type: "blocked" }, "*");
+      window.postMessage({ source: "igav", type }, "*");
     } catch (_e) {
       // Ignore messaging errors.
     }
   };
 
+  const notifyBlocked = () => postToBootstrap("blocked");
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window) return;
+    const data = event.data || {};
+    if (data.source !== "igav" || data.type !== "state") return;
+    if (typeof data.enabled === "boolean") {
+      enabled = data.enabled;
+    }
+  });
+
   const isPlainObject = (value) =>
     Object.prototype.toString.call(value) === "[object Object]";
+
+  // Tag check instead of instanceof so cross-realm buffers still match.
+  const isArrayBuffer = (value) =>
+    Object.prototype.toString.call(value) === "[object ArrayBuffer]";
 
   const getCurrentPlatform = () => {
     const host = window.location && window.location.hostname;
@@ -89,13 +125,27 @@
     }
   };
 
-  const shouldInspectUrl = (url) => isGraphQLUrl(url) || shouldBlockUrl(url);
+  const shouldBlockBody = (bodyStr) => {
+    if (!platform) return false;
+    if (!bodyStr) return false;
+    try {
+      return platform.bodyPatterns.test(bodyStr);
+    } catch (e) {
+      log("Error checking request body:", e);
+      return false;
+    }
+  };
 
-  const isAllowedContentType = (contentType) => {
-    if (!contentType || typeof contentType !== "string") return true;
-    return /application\/json|application\/x-www-form-urlencoded/i.test(
-      contentType
-    );
+  // The operation name also travels in the x-fb-friendly-name header, which
+  // still identifies the mutation if the body ever becomes doc_id-only.
+  const shouldBlockFriendlyName = (friendlyName) =>
+    Boolean(friendlyName) && shouldBlockBody(String(friendlyName));
+
+  const shouldBlockRequest = (url, bodyStr, friendlyName) => {
+    if (!enabled || !platform) return false;
+    if (shouldBlockFriendlyName(friendlyName)) return true;
+    if (shouldBlockUrl(url)) return true;
+    return isGraphQLUrl(url) && shouldBlockBody(bodyStr);
   };
 
   const getHeader = (headers, key) => {
@@ -123,6 +173,14 @@
     return "";
   };
 
+  const decodeBytes = (bytes) => {
+    try {
+      return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    } catch (_e) {
+      return "";
+    }
+  };
+
   const bodyToString = (body) => {
     if (!body) return "";
     if (typeof body === "string") return body;
@@ -138,6 +196,15 @@
         return "";
       }
     }
+    if (isArrayBuffer(body)) {
+      return decodeBytes(
+        new Uint8Array(body, 0, Math.min(body.byteLength, config.maxInspectBytes))
+      );
+    }
+    if (ArrayBuffer.isView(body)) {
+      const length = Math.min(body.byteLength, config.maxInspectBytes);
+      return decodeBytes(new Uint8Array(body.buffer, body.byteOffset, length));
+    }
     if (Array.isArray(body) || isPlainObject(body)) {
       try {
         return JSON.stringify(body);
@@ -148,15 +215,16 @@
     return "";
   };
 
-  const shouldBlockBody = (bodyStr) => {
-    if (!platform) return false;
-    if (!bodyStr) return false;
-    try {
-      return platform.bodyPatterns.test(bodyStr);
-    } catch (e) {
-      log("Error checking request body:", e);
-      return false;
+  const bodyToStringAsync = async (body) => {
+    if (typeof Blob !== "undefined" && body instanceof Blob) {
+      if (body.size > config.maxInspectBytes * 16) return "";
+      try {
+        return await body.text();
+      } catch (_e) {
+        return "";
+      }
     }
+    return bodyToString(body);
   };
 
   const socketDataToString = (data) => {
@@ -164,14 +232,14 @@
     if (typeof data === "string") return data;
     if (typeof TextDecoder === "undefined") return "";
     try {
-      const decoder = new TextDecoder();
-      if (data instanceof ArrayBuffer) {
-        return decoder.decode(data.slice(0, config.maxSocketInspectBytes));
+      if (isArrayBuffer(data)) {
+        return decodeBytes(
+          new Uint8Array(data, 0, Math.min(data.byteLength, config.maxInspectBytes))
+        );
       }
       if (ArrayBuffer.isView(data)) {
-        const length = Math.min(data.byteLength, config.maxSocketInspectBytes);
-        const bytes = new Uint8Array(data.buffer, data.byteOffset, length);
-        return decoder.decode(bytes);
+        const length = Math.min(data.byteLength, config.maxInspectBytes);
+        return decodeBytes(new Uint8Array(data.buffer, data.byteOffset, length));
       }
     } catch (e) {
       log("Error decoding WebSocket payload:", e);
@@ -180,7 +248,7 @@
   };
 
   const shouldBlockSocketData = (data) => {
-    if (!platform || platform.name !== "whatsapp") return false;
+    if (!enabled || !platform || platform.name !== "whatsapp") return false;
     const payload = socketDataToString(data);
     if (!payload) return false;
     try {
@@ -191,6 +259,43 @@
     }
   };
 
+  const fakeFetchResponse = () =>
+    new Response(FAKE_GRAPHQL_BODY, {
+      status: 200,
+      statusText: "OK",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+    });
+
+  const fakeXhrSuccess = (xhr, url) => {
+    // Answer like a successful GraphQL call so Relay does not error or retry
+    // through another transport.
+    setTimeout(() => {
+      try {
+        const define = (key, value) =>
+          Object.defineProperty(xhr, key, { configurable: true, get: () => value });
+        let response = FAKE_GRAPHQL_BODY;
+        if (xhr.responseType === "json") {
+          response = JSON.parse(FAKE_GRAPHQL_BODY);
+        } else if (xhr.responseType === "arraybuffer") {
+          response = new TextEncoder().encode(FAKE_GRAPHQL_BODY).buffer;
+        } else if (xhr.responseType === "blob") {
+          response = new Blob([FAKE_GRAPHQL_BODY], { type: "application/json" });
+        }
+        define("readyState", 4);
+        define("status", 200);
+        define("statusText", "OK");
+        define("responseURL", url);
+        define("responseText", FAKE_GRAPHQL_BODY);
+        define("response", response);
+        xhr.dispatchEvent(new Event("readystatechange"));
+        xhr.dispatchEvent(new Event("load"));
+        xhr.dispatchEvent(new Event("loadend"));
+      } catch (e) {
+        log("Error faking XHR success:", e);
+      }
+    }, 0);
+  };
+
   const originalXMLOpen = XMLHttpRequest.prototype.open;
   const originalXMLSetHeader = XMLHttpRequest.prototype.setRequestHeader;
   const originalXMLSend = XMLHttpRequest.prototype.send;
@@ -198,6 +303,7 @@
     try {
       const url = args[1];
       this._igav_url = typeof url === "string" ? url : String(url || "");
+      this._igav_friendly_name = "";
     } catch (_e) {
       this._igav_url = "";
     }
@@ -207,9 +313,9 @@
     try {
       if (
         typeof name === "string" &&
-        name.toLowerCase() === "content-type"
+        name.toLowerCase() === "x-fb-friendly-name"
       ) {
-        this._igav_content_type = String(value || "");
+        this._igav_friendly_name = String(value || "");
       }
     } catch (_e) {
       // Ignore header parsing errors.
@@ -218,17 +324,15 @@
   };
   XMLHttpRequest.prototype.send = function (...args) {
     try {
-      const url = this._igav_url || this.responseURL || "";
-      const normalizedUrl = normalizeUrl(url);
-      if (shouldInspectUrl(normalizedUrl)) {
-        if (isAllowedContentType(this._igav_content_type)) {
-          const bodyStr = bodyToString(args[0]);
-          if (shouldBlockUrl(normalizedUrl) || shouldBlockBody(bodyStr)) {
-            log("Blocked XMLHttpRequest story seen tracking request");
-            notifyBlocked();
-            return;
-          }
-        }
+      const url = normalizeUrl(this._igav_url || this.responseURL || "");
+      // Blob bodies cannot be read synchronously; URL and friendly-name
+      // checks above still apply to them.
+      const bodyStr = bodyToString(args[0]);
+      if (shouldBlockRequest(url, bodyStr, this._igav_friendly_name)) {
+        log("Blocked XMLHttpRequest story seen tracking request");
+        notifyBlocked();
+        fakeXhrSuccess(this, url);
+        return;
       }
       return originalXMLSend.apply(this, args);
     } catch (e) {
@@ -240,29 +344,50 @@
   const originalFetch = window.fetch;
   window.fetch = async function (...args) {
     try {
+      if (!enabled || !platform) {
+        return await originalFetch.apply(this, args);
+      }
       const [resource, options = {}] = args;
-      const body = options.body || null;
       const url =
         typeof resource === "string"
           ? resource
-          : resource && resource.url
-            ? resource.url
-            : "";
+          : resource instanceof URL
+            ? resource.href
+            : resource && resource.url
+              ? resource.url
+              : "";
       const normalizedUrl = normalizeUrl(url);
-      if (!shouldInspectUrl(normalizedUrl)) {
-        return await originalFetch.apply(this, args);
-      }
+      const friendlyName =
+        getHeader(options.headers, "x-fb-friendly-name") ||
+        (typeof Request !== "undefined" && resource instanceof Request
+          ? resource.headers.get("x-fb-friendly-name") || ""
+          : "");
 
-      const contentType = getHeader(options.headers, "content-type");
-      if (!isAllowedContentType(contentType)) {
-        return await originalFetch.apply(this, args);
-      }
-
-      const bodyStr = bodyToString(body);
-      if (shouldBlockUrl(normalizedUrl) || shouldBlockBody(bodyStr)) {
+      if (shouldBlockRequest(normalizedUrl, "", friendlyName)) {
         log("Blocked Fetch story seen tracking request");
         notifyBlocked();
-        return new Promise(() => {});
+        return fakeFetchResponse();
+      }
+
+      if (!isGraphQLUrl(normalizedUrl)) {
+        return await originalFetch.apply(this, args);
+      }
+
+      let bodyStr = "";
+      if (options.body !== undefined && options.body !== null) {
+        bodyStr = await bodyToStringAsync(options.body);
+      } else if (typeof Request !== "undefined" && resource instanceof Request) {
+        try {
+          bodyStr = await resource.clone().text();
+        } catch (_e) {
+          bodyStr = "";
+        }
+      }
+
+      if (shouldBlockBody(bodyStr)) {
+        log("Blocked Fetch story seen tracking request");
+        notifyBlocked();
+        return fakeFetchResponse();
       }
 
       return await originalFetch.apply(this, args);
@@ -271,6 +396,32 @@
       return originalFetch.apply(this, args);
     }
   };
+
+  const originalSendBeacon =
+    typeof navigator !== "undefined" && navigator.sendBeacon
+      ? navigator.sendBeacon.bind(navigator)
+      : null;
+  if (originalSendBeacon) {
+    navigator.sendBeacon = function (url, data) {
+      try {
+        if (enabled && platform) {
+          const normalizedUrl = normalizeUrl(
+            typeof url === "string" ? url : url && url.href ? url.href : ""
+          );
+          // Beacons go to logging endpoints rather than GraphQL, so a seen
+          // marker anywhere in the body counts here.
+          if (shouldBlockUrl(normalizedUrl) || shouldBlockBody(bodyToString(data))) {
+            log("Blocked sendBeacon story seen tracking request");
+            notifyBlocked();
+            return true;
+          }
+        }
+      } catch (e) {
+        log("Error in sendBeacon override:", e);
+      }
+      return originalSendBeacon(url, data);
+    };
+  }
 
   const originalWebSocket = window.WebSocket;
   if (originalWebSocket) {
@@ -325,6 +476,14 @@
         configurable: false,
       });
 
+      if (originalSendBeacon) {
+        Object.defineProperty(navigator, "sendBeacon", {
+          value: navigator.sendBeacon,
+          writable: false,
+          configurable: false,
+        });
+      }
+
       if (originalWebSocket && window.WebSocket) {
         Object.defineProperty(window, "WebSocket", {
           value: window.WebSocket,
@@ -343,4 +502,8 @@
   } catch (e) {
     console.error("[Instagram Anonymous Story Viewer] Initialization error:", e);
   }
+
+  // Ask the bootstrap for the stored toggle state. It also pushes state on
+  // load and on storage changes, so both load orders are covered.
+  postToBootstrap("ready");
 })();
