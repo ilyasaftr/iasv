@@ -550,6 +550,20 @@ test("tiktok story list request passes through", async () => {
   assert.equal(env.calls.fetch.length, 1);
 });
 
+test("tiktok story sec and stats requests block best-effort", async () => {
+  const env = makeEnv("www.tiktok.com");
+  await env.window.fetch("https://www.tiktok.com/api/story/sec/123?aid=1988", {
+    method: "POST",
+  });
+  await env.window.fetch("https://www.tiktok.com/api/item/stats/?aid=1988", {
+    method: "POST",
+  });
+  await env.window.fetch("https://analytics.tiktok.com/log", {
+    method: "POST",
+  });
+  assert.equal(env.calls.fetch.length, 0);
+});
+
 test("non-supported host passes through", async () => {
   const env = makeEnv("example.com");
   await env.window.fetch("https://example.com/api/graphql", {
