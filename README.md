@@ -16,11 +16,13 @@ Instagram Anonymous Story Viewer (IASV)
 
 ## What It Does
 - Blocks Instagram and Facebook story-seen signals so your views stay private.
+- Blocks Instagram DM read receipts.
 - Blocks WhatsApp Web read receipts, including status views. Delivery receipts are not touched.
+- Blocks TikTok DM read receipts. TikTok story-view blocking is best-effort.
 - Works on Chrome, Edge, Opera, and Firefox.
 
 ## Privacy
-IASV does not collect, store, or transmit personal data. It only blocks selected story/read-receipt requests on `instagram.com`, `facebook.com`, and `web.whatsapp.com`. On WhatsApp Web it inspects outgoing encrypted frames locally in your browser to recognize read receipts; nothing is sent anywhere else.
+IASV does not collect, store, or transmit personal data. It only blocks selected story/read-receipt requests on `instagram.com`, `facebook.com`, `web.whatsapp.com`, and `tiktok.com`. On WhatsApp Web it inspects outgoing encrypted frames locally in your browser to recognize read receipts; nothing is sent anywhere else.
 
 ## License
 MIT

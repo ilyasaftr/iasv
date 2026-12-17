@@ -128,6 +128,7 @@
     // async=false keeps execution order: guard first, then the interceptor
     // that installs it on WhatsApp Web.
     injectScript("shared/whatsapp-guard.js");
+    injectScript("shared/tiktok-guard.js");
     injectScript("shared/inject.js");
   }
 

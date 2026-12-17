@@ -25,7 +25,8 @@
     "tabs",
     "*://*.instagram.com/*",
     "*://*.facebook.com/*",
-    "*://web.whatsapp.com/*"
+    "*://web.whatsapp.com/*",
+    "*://*.tiktok.com/*"
   ],
   "background": {
     "scripts": ["shared/background.js"],
@@ -36,13 +37,14 @@
       "matches": [
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
-        "*://web.whatsapp.com/*"
+        "*://web.whatsapp.com/*",
+    "*://*.tiktok.com/*"
       ],
       "js": ["shared/content-bootstrap.js"],
       "run_at": "document_start"
     }
   ],
-  "web_accessible_resources": ["shared/whatsapp-guard.js", "shared/inject.js"],
+  "web_accessible_resources": ["shared/whatsapp-guard.js", "shared/tiktok-guard.js", "shared/inject.js"],
   "browser_specific_settings": {
     "gecko": {
       "id": "iasv@ilyasa.me",
