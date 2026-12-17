@@ -24,7 +24,8 @@
   "host_permissions": [
     "*://*.instagram.com/*",
     "*://*.facebook.com/*",
-    "*://web.whatsapp.com/*"
+    "*://web.whatsapp.com/*",
+    "*://*.tiktok.com/*"
   ],
   "background": {
     "service_worker": "shared/background.js"
@@ -34,9 +35,10 @@
       "matches": [
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
-        "*://web.whatsapp.com/*"
+        "*://web.whatsapp.com/*",
+    "*://*.tiktok.com/*"
       ],
-      "js": ["shared/whatsapp-guard.js", "shared/inject.js"],
+      "js": ["shared/whatsapp-guard.js", "shared/tiktok-guard.js", "shared/inject.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
@@ -44,7 +46,8 @@
       "matches": [
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
-        "*://web.whatsapp.com/*"
+        "*://web.whatsapp.com/*",
+    "*://*.tiktok.com/*"
       ],
       "js": ["shared/content-bootstrap.js"],
       "run_at": "document_start"

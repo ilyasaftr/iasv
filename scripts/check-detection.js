@@ -18,6 +18,10 @@ const whatsappGuardSource = fs.readFileSync(
   path.join(__dirname, "..", "extension", "shared", "whatsapp-guard.js"),
   "utf8"
 );
+const tiktokGuardSource = fs.readFileSync(
+  path.join(__dirname, "..", "extension", "shared", "tiktok-guard.js"),
+  "utf8"
+);
 const zlib = require("node:zlib");
 
 const makeEnv = (hostname) => {
@@ -101,6 +105,7 @@ const makeEnv = (hostname) => {
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(whatsappGuardSource, sandbox);
+  vm.runInContext(tiktokGuardSource, sandbox);
   vm.runInContext(injectSource, sandbox);
 
   const emitMessage = (data) => {
@@ -131,7 +136,11 @@ test("instagram main seen mutation blocks with fake success", async () => {
   );
   assert.equal(env.calls.fetch.length, 0);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { data: {}, extensions: { is_final: true } });
+  assert.deepEqual(await res.json(), {
+    data: {},
+    extensions: { is_final: true },
+    statusCode: 0,
+  });
 });
 
 for (const name of [
@@ -451,6 +460,94 @@ test("whatsapp frame without captured key passes through", async () => {
   await tick();
   assert.equal(env.calls.socketSend.length, 1);
   assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), junk);
+});
+
+
+test("instagram DM mark-read mutation blocks", async () => {
+  const env = makeEnv("www.instagram.com");
+  await graphqlPost(
+    env,
+    "www.instagram.com",
+    "fb_api_req_friendly_name=useIGDMarkThreadAsReadMutation&variables={}",
+    { "x-fb-friendly-name": "useIGDMarkThreadAsReadMutation" }
+  );
+  assert.equal(env.calls.fetch.length, 0);
+});
+
+test("instagram DM mark-read validation mutation blocks", async () => {
+  const env = makeEnv("www.instagram.com");
+  await graphqlPost(
+    env,
+    "www.instagram.com",
+    "fb_api_req_friendly_name=useIGDMarkThreadAsReadValidationMutation"
+  );
+  assert.equal(env.calls.fetch.length, 0);
+});
+
+test("instagram DM legacy seen endpoint blocks", async () => {
+  const env = makeEnv("www.instagram.com");
+  await env.window.fetch(
+    "https://www.instagram.com/api/v1/direct_v2/threads/123/items/456/seen/",
+    { method: "POST" }
+  );
+  assert.equal(env.calls.fetch.length, 0);
+});
+
+const varint = (value) => {
+  const out = [];
+  let rest = BigInt(value);
+  do {
+    let byte = Number(rest & 0x7fn);
+    rest >>= 7n;
+    if (rest > 0n) byte |= 0x80;
+    out.push(byte);
+  } while (rest > 0n);
+  return out;
+};
+const lenField = (field, payload) => [
+  ...varint((field << 3) | 2),
+  ...varint(payload.length),
+  ...payload,
+];
+const tiktokFrame = (bodyField) => {
+  const body = lenField(bodyField, [1, 2, 3]);
+  const request = lenField(8, body);
+  const frame = [
+    ...lenField(7, [...new TextEncoder().encode("pb")]),
+    ...lenField(8, request),
+  ];
+  return new Uint8Array(frame);
+};
+
+test("tiktok DM mark-read frame drops", async () => {
+  const env = makeEnv("www.tiktok.com");
+  const socket = new env.window.WebSocket("wss://im-ws-sg.tiktok.com/ws/v2");
+  socket.send(tiktokFrame(604).buffer);
+  assert.equal(env.calls.socketSend.length, 0);
+});
+
+test("tiktok other IM frame passes through", async () => {
+  const env = makeEnv("www.tiktok.com");
+  const socket = new env.window.WebSocket("wss://im-ws-sg.tiktok.com/ws/v2");
+  const frame = tiktokFrame(100);
+  socket.send(frame.buffer);
+  assert.equal(env.calls.socketSend.length, 1);
+});
+
+test("tiktok story view request blocks best-effort", async () => {
+  const env = makeEnv("www.tiktok.com");
+  await env.window.fetch("https://www.tiktok.com/api/story/view/?aid=1988", {
+    method: "POST",
+  });
+  assert.equal(env.calls.fetch.length, 0);
+});
+
+test("tiktok story list request passes through", async () => {
+  const env = makeEnv("www.tiktok.com");
+  await env.window.fetch(
+    "https://www.tiktok.com/api/story/item_list/?aid=1988"
+  );
+  assert.equal(env.calls.fetch.length, 1);
 });
 
 test("non-supported host passes through", async () => {

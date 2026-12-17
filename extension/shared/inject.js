@@ -23,12 +23,14 @@
         hostPattern: /(^|\.)instagram\.com$/i,
         graphQLPatterns: [/\/api\/graphql/i, /\/graphql\//i, /graphql\/query/i],
         urlPatterns:
-          /media\/seen|api\/v1\/stories\/(?:reel\/)?seen|stories\/reel\/seen|stories_record_view|StoriesViewEvent/i,
+          /media\/seen|api\/v1\/stories\/(?:reel\/)?seen|stories\/reel\/seen|stories_record_view|StoriesViewEvent|direct_v2\/threads\/[^/]+\/items\/[^/]+\/seen/i,
         // Polaris\w*Seen\w*Mutation covers PolarisStoriesV3SeenMutation,
         // PolarisStoriesV3SeenDirectMutation, PolarisAPIReelSeenMutation and
         // PolarisAPIReelSeenDirectMutation, plus future renames in that shape.
+        // IGDMarkThreadAsRead covers useIGDMarkThreadAsReadMutation and its
+        // validation companion, the DM read-receipt mutations.
         bodyPatterns:
-          /Polaris\w*Seen\w*Mutation|view_seen_at|viewSeenAt|mark_seen|stories_seen|StoriesViewEventRequestMutation|story_reel_view/i,
+          /Polaris\w*Seen\w*Mutation|PolarisDirectMarkAsSeenMutation|IGDMarkThreadAsRead|view_seen_at|viewSeenAt|mark_seen|stories_seen|StoriesViewEventRequestMutation|story_reel_view/i,
       },
       {
         name: "facebook",
@@ -41,6 +43,18 @@
         // StoryCardSeenMutation.
         bodyPatterns:
           /Stories\w*Seen\w*Mutation|Story\w*Seen\w*Mutation|storiesUpdateSeenState|direct_message_thread_update_seen_state|stories_record_view|story_view|story_seen|view_seen_at|viewSeenAt/i,
+      },
+      {
+        // DM read receipts travel over the Frontier WebSocket and are
+        // handled by tiktok-guard.js. The HTTP patterns are a best-effort
+        // fallback for story-view and mark-read calls; no public capture
+        // of a TikTok story-seen endpoint exists yet.
+        name: "tiktok",
+        hostPattern: /(^|\.)tiktok\.com$/i,
+        graphQLPatterns: [],
+        urlPatterns:
+          /story[^?]*(?:view|seen|read|mark)|(?:conversation|im)\/mark_read|mark_read/i,
+        bodyPatterns: /a^/,
       },
       {
         // Read receipts travel inside Noise-encrypted WebSocket frames and
@@ -57,6 +71,7 @@
   const FAKE_GRAPHQL_BODY = JSON.stringify({
     data: {},
     extensions: { is_final: true },
+    statusCode: 0,
   });
 
   let enabled = true;
@@ -409,6 +424,24 @@
     }
   }
 
+  let tiktokGuardInstalled = false;
+  if (
+    platform &&
+    platform.name === "tiktok" &&
+    window.__igav_tiktok_guard &&
+    typeof window.__igav_tiktok_guard.install === "function"
+  ) {
+    try {
+      tiktokGuardInstalled = window.__igav_tiktok_guard.install({
+        isEnabled: () => enabled,
+        notifyBlocked,
+        log,
+      });
+    } catch (e) {
+      log("Error installing TikTok guard:", e);
+    }
+  }
+
   const protectOverrides = () => {
     try {
       Object.defineProperty(window, "fetch", {
@@ -431,7 +464,7 @@
         });
       }
 
-      if (whatsappGuardInstalled && window.WebSocket) {
+      if ((whatsappGuardInstalled || tiktokGuardInstalled) && window.WebSocket) {
         Object.defineProperty(window, "WebSocket", {
           value: window.WebSocket,
           writable: false,
