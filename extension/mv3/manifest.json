@@ -25,7 +25,9 @@
     "*://*.instagram.com/*",
     "*://*.facebook.com/*",
     "*://web.whatsapp.com/*",
-    "*://*.tiktok.com/*"
+    "*://*.tiktok.com/*",
+    "*://*.messenger.com/*",
+    "https://www.fbsbx.com/*"
   ],
   "background": {
     "service_worker": "shared/background.js"
@@ -36,9 +38,11 @@
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
         "*://web.whatsapp.com/*",
-    "*://*.tiktok.com/*"
+    "*://*.tiktok.com/*",
+    "*://*.messenger.com/*",
+    "https://www.fbsbx.com/*"
       ],
-      "js": ["shared/whatsapp-guard.js", "shared/tiktok-guard.js", "shared/inject.js"],
+      "js": ["shared/whatsapp-guard.js", "shared/tiktok-guard.js", "shared/messenger-guard.js", "shared/inject.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
@@ -47,7 +51,9 @@
         "*://*.instagram.com/*",
         "*://*.facebook.com/*",
         "*://web.whatsapp.com/*",
-    "*://*.tiktok.com/*"
+    "*://*.tiktok.com/*",
+    "*://*.messenger.com/*",
+    "https://www.fbsbx.com/*"
       ],
       "js": ["shared/content-bootstrap.js"],
       "run_at": "document_start"
