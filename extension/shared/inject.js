@@ -53,7 +53,7 @@
         hostPattern: /(^|\.)tiktok\.com$/i,
         graphQLPatterns: [],
         urlPatterns:
-          /story[^?]*(?:view|seen|read|mark)|(?:conversation|im)\/mark_read|mark_read/i,
+          /story\/(?:view|sec\/)|story[^?]*(?:seen|read|mark)|aweme\/stats|item\/stats|\/interaction\/|(?:conversation|im)\/mark_read|mark_read|(?:analytics|mcs-va|mcs-sg|mon-va|mon|log-va)\.tiktokv?\.com/i,
         bodyPatterns: /a^/,
       },
       {
