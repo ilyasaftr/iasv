@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blokuj sygnały ôbejrzanyj historyjki i potwiyrdzynia przeczytanio na Instagram, Facebook i WhatsApp Web."
+  },
+  "power_on": {
+    "message": "WŁŌNCZŌNE"
+  },
+  "power_off": {
+    "message": "WYŁŌNCZŌNE"
+  },
+  "blocked_so_far": {
+    "message": "Zablokowane do teroz"
+  },
+  "blocked_copy": {
+    "message": "Sygnały ôbejrzanio i potwiyrdzynia przeczytanio sōm zablokowane, tōż twoje ôbejrzania ôstajōm prywatne."
+  }
+}

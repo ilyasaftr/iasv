@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Bloca sos sinzales de istòria bida e sas retzidas de letura in Instagram, Facebook e WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ALLUMAU"
+  },
+  "power_off": {
+    "message": "ISTUDADU"
+  },
+  "blocked_so_far": {
+    "message": "Blocau fin a como"
+  },
+  "blocked_copy": {
+    "message": "Sos sinzales de bida e sas retzidas de letura sunt blocados, gai sas bidas tuas abarrant privadas."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Rhwystro arwyddion stori wedi'i gweld a derbynebau darllen ar Instagram, Facebook a WhatsApp Web."
+  },
+  "power_on": {
+    "message": "YMLAEN"
+  },
+  "power_off": {
+    "message": "I FFWRDD"
+  },
+  "blocked_so_far": {
+    "message": "Wedi rhwystro hyd yma"
+  },
+  "blocked_copy": {
+    "message": "Mae arwyddion gweld a derbynebau darllen wedi'u rhwystro, felly mae'ch gwylio'n aros yn breifat."
+  }
+}

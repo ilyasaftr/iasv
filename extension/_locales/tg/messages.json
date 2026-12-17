@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Дар Instagram, Facebook ва WhatsApp Web сигналҳои дидани ҳикоя ва расидҳои хонданро баста кунед."
+  },
+  "power_on": {
+    "message": "ФАЪОЛ"
+  },
+  "power_off": {
+    "message": "ҒАЙРИФАЪОЛ"
+  },
+  "blocked_so_far": {
+    "message": "То ҳол баста шудааст"
+  },
+  "blocked_copy": {
+    "message": "Сигналҳои дидан ва расидҳои хондан баста шудаанд, бинобар ин тамошоҳои шумо шахсӣ мемонанд."
+  }
+}

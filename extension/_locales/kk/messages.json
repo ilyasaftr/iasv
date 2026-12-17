@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook және WhatsApp Web-тегі оқиғаны көрген белгілер мен оқу түбіртектерін бұғаттаңыз."
+  },
+  "power_on": {
+    "message": "ҚОСУЛЫ"
+  },
+  "power_off": {
+    "message": "ӨШІРУЛІ"
+  },
+  "blocked_so_far": {
+    "message": "Әзірге бұғатталды"
+  },
+  "blocked_copy": {
+    "message": "Көрген белгілер мен оқу түбіртектері бұғатталды, сондықтан көріністеріңіз құпия қалады."
+  }
+}

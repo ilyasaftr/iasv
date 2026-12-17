@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Ḥbes isalan n story yettwali d isentem n tyuri deg Instagram, Facebook d WhatsApp Web."
+  },
+  "power_on": {
+    "message": "YELDI"
+  },
+  "power_off": {
+    "message": "YEɣLEQ"
+  },
+  "blocked_so_far": {
+    "message": "Yettwaḥbes ar tura"
+  },
+  "blocked_copy": {
+    "message": "Isalan n twalin d isentem n tyuri ttwaḥebsen, ihi twalin-ik qqimen d uffiren."
+  }
+}

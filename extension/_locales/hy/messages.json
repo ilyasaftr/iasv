@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Արգելափակեք պատմության դիտման ազդանշանները և ընթերցման հաստատումները Instagram-ում, Facebook-ում և WhatsApp Web-ում։"
+  },
+  "power_on": {
+    "message": "ՄԻԱՑՎԱԾ"
+  },
+  "power_off": {
+    "message": "ԱՆՋԱՏՎԱԾ"
+  },
+  "blocked_so_far": {
+    "message": "Արգելափակված է մինչ այժմ"
+  },
+  "blocked_copy": {
+    "message": "Դիտման ազդանշանները և ընթերցման հաստատումները արգելափակված են, ուստի ձեր դիտումները մնում են գաղտնի։"
+  }
+}

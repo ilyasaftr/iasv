@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Cuir bac ar chomharthaí scéil feicthe agus admhálacha léite ar Instagram, Facebook agus WhatsApp Web."
+  },
+  "power_on": {
+    "message": "AR"
+  },
+  "power_off": {
+    "message": "AS"
+  },
+  "blocked_so_far": {
+    "message": "Blocáilte go dtí seo"
+  },
+  "blocked_copy": {
+    "message": "Tá comharthaí feicthe agus admhálacha léite blocáilte, mar sin fanann do radhairc príobháideach."
+  }
+}

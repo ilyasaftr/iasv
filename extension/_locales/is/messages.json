@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Lokaðu fyrir merki um séða sögu og lesstaðfestingar á Instagram, Facebook og WhatsApp Web."
+  },
+  "power_on": {
+    "message": "Á"
+  },
+  "power_off": {
+    "message": "AF"
+  },
+  "blocked_so_far": {
+    "message": "Lokað hingað til"
+  },
+  "blocked_copy": {
+    "message": "Séð-merki og lesstaðfestingar eru lokuð, svo áhorf þitt helst einkamál."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram, Facebook र WhatsApp Web मा कथा हेरेको सङ्केत र पढेको रसिदहरू रोक्नुहोस्।"
+  },
+  "power_on": {
+    "message": "चालु"
+  },
+  "power_off": {
+    "message": "बन्द"
+  },
+  "blocked_so_far": {
+    "message": "हालसम्म रोकिएको"
+  },
+  "blocked_copy": {
+    "message": "हेरेको सङ्केत र पढेको रसिदहरू रोकिएका छन्, त्यसैले तपाईंका हेराइहरू निजी रहन्छन्।"
+  }
+}

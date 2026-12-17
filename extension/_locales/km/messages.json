@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "ទប់ស្កាត់សញ្ញាឃើញរឿង និងបង្កាន់ដៃអាននៅលើ Instagram, Facebook និង WhatsApp Web។"
+  },
+  "power_on": {
+    "message": "បើក"
+  },
+  "power_off": {
+    "message": "បិទ"
+  },
+  "blocked_so_far": {
+    "message": "បានទប់ស្កាត់មកទល់ពេលនេះ"
+  },
+  "blocked_copy": {
+    "message": "សញ្ញាឃើញ និងបង្កាន់ដៃអានត្រូវបានទប់ស្កាត់ ដូច្នេះការមើលរបស់អ្នកនៅតែឯកជន។"
+  }
+}

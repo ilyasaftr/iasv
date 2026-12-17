@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Instagram، Facebook تے WhatsApp Web تے کہانی ڈیکھݨ دے سگنل تے پڑھݨ دیاں رسیداں روکو۔"
+  },
+  "power_on": {
+    "message": "چالو"
+  },
+  "power_off": {
+    "message": "بند"
+  },
+  "blocked_so_far": {
+    "message": "ہݨ تائیں روکیا ڳیا"
+  },
+  "blocked_copy": {
+    "message": "ڈیکھݨ دے سگنل تے پڑھݨ دیاں رسیداں روکیاں ڳیاں ہن، ایں کیتے تہاݙے ڈیکھݨ نجی راہندن۔"
+  }
+}

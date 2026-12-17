@@ -3,7 +3,7 @@
     "message": "Instagram Anonymous Story Viewer (IASV)"
   },
   "ext_description": {
-    "message": "Keep your Instagram story views private by blocking seen updates."
+    "message": "Blokkeer story-gezien-signalen en leesbevestigingen op Instagram, Facebook en WhatsApp Web."
   },
   "power_on": {
     "message": "AAN"
@@ -15,6 +15,6 @@
     "message": "Tot nu toe geblokkeerd"
   },
   "blocked_copy": {
-    "message": "We hebben de kijkbevestiging geblokkeerd zodat je anoniem kunt kijken."
+    "message": "Gezien-signalen en leesbevestigingen worden geblokkeerd, zodat uw weergaven privé blijven."
   }
 }

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blokeatu istorioa ikusi den seinaleak eta irakurritako baieztapenak Instagram, Facebook eta WhatsApp Web-en."
+  },
+  "power_on": {
+    "message": "PIZTUTA"
+  },
+  "power_off": {
+    "message": "ITZALITA"
+  },
+  "blocked_so_far": {
+    "message": "Orain arte blokeatuta"
+  },
+  "blocked_copy": {
+    "message": "Ikuste-seinaleak eta irakurritako baieztapenak blokeatuta daude, zure ikustaldiak pribatuak izateko."
+  }
+}

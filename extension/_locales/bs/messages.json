@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blokirajte signale viđene priče i potvrde čitanja na Instagramu, Facebooku i WhatsApp Webu."
+  },
+  "power_on": {
+    "message": "UKLJUČENO"
+  },
+  "power_off": {
+    "message": "ISKLJUČENO"
+  },
+  "blocked_so_far": {
+    "message": "Blokirano do sada"
+  },
+  "blocked_copy": {
+    "message": "Signali viđenja i potvrde čitanja su blokirani, pa vaša gledanja ostaju privatna."
+  }
+}

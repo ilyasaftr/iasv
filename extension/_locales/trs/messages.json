@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Dugüi' ni'yaj story ni' read receipts nu' Instagram, Facebook ni' WhatsApp Web."
+  },
+  "power_on": {
+    "message": "ENCENDIDO"
+  },
+  "power_off": {
+    "message": "APAGADO"
+  },
+  "blocked_so_far": {
+    "message": "Dugüi' hasta ya"
+  },
+  "blocked_copy": {
+    "message": "Ni'yaj ni' read receipts dugüi', vaj naj ni'yaj so' privado."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Blokker signaler om sett story og lesebekreftelser på Instagram, Facebook og WhatsApp Web."
+  },
+  "power_on": {
+    "message": "PÅ"
+  },
+  "power_off": {
+    "message": "AV"
+  },
+  "blocked_so_far": {
+    "message": "Blokkert så langt"
+  },
+  "blocked_copy": {
+    "message": "Signaler om sett og lesebekreftelser er blokkert, så visningene dine forblir private."
+  }
+}

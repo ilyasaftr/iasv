@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Блакуйце сігналы прагляду гісторый і пацверджанні чытання ў Instagram, Facebook і WhatsApp Web."
+  },
+  "power_on": {
+    "message": "УКЛ"
+  },
+  "power_off": {
+    "message": "ВЫКЛ"
+  },
+  "blocked_so_far": {
+    "message": "Заблакавана пакуль"
+  },
+  "blocked_copy": {
+    "message": "Сігналы прагляду і пацверджанні чытання заблакаваны, таму вашы прагляды застаюцца прыватнымі."
+  }
+}

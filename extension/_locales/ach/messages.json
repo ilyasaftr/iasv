@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Geng nyut me neno story ki read receipts i Instagram, Facebook, ki WhatsApp Web."
+  },
+  "power_on": {
+    "message": "YABO"
+  },
+  "power_off": {
+    "message": "CEGO"
+  },
+  "blocked_so_far": {
+    "message": "Gin ma ogeng naka kombedi"
+  },
+  "blocked_copy": {
+    "message": "Nyut me neno ki read receipts ogeng, wek neni obed mung."
+  }
+}

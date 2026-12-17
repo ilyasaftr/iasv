@@ -3,7 +3,7 @@
     "message": "Instagram Anonymous Story Viewer (IASV)"
   },
   "ext_description": {
-    "message": "Keep your Instagram story views private by blocking seen updates."
+    "message": "Instagram, Facebook और WhatsApp Web पर स्टोरी देखे जाने के संकेत और रीड रसीदें ब्लॉक करें।"
   },
   "power_on": {
     "message": "चालू"
@@ -15,6 +15,6 @@
     "message": "अब तक ब्लॉक किए गए"
   },
   "blocked_copy": {
-    "message": "हमने 'seen' सिगनल रोक दिए हैं ताकि आप चुपके से स्टोरी देख सकें।"
+    "message": "देखे जाने के संकेत और रीड रसीदें ब्लॉक हैं, इसलिए आपकी व्यू निजी रहती हैं।"
   }
 }

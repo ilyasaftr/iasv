@@ -1,0 +1,20 @@
+{
+  "ext_name": {
+    "message": "Instagram Anonymous Story Viewer (IASV)"
+  },
+  "ext_description": {
+    "message": "Ejoko umi mba'e ohechaukáva story ojehecha ha umi marandu ojelee Instagram, Facebook ha WhatsApp Web-pe."
+  },
+  "power_on": {
+    "message": "HENDY"
+  },
+  "power_off": {
+    "message": "OGUE"
+  },
+  "blocked_so_far": {
+    "message": "Ojejokóva ko'ag̃a peve"
+  },
+  "blocked_copy": {
+    "message": "Umi mba'e ojehecha ha marandu ojelee ojejoko, upévare nde jehecha oĩ ñemi."
+  }
+}

@@ -3,7 +3,7 @@
     "message": "Instagram Anonymous Story Viewer (IASV)"
   },
   "ext_description": {
-    "message": "Keep your Instagram story views private by blocking seen updates."
+    "message": "Instagram, Facebook, WhatsApp Web에서 스토리 조회 신호와 읽음 확인을 차단합니다."
   },
   "power_on": {
     "message": "켜짐"
@@ -15,6 +15,6 @@
     "message": "차단된 수"
   },
   "blocked_copy": {
-    "message": "스토리 읽음 표시를 막았습니다. 몰래 볼 수 있어요."
+    "message": "조회 신호와 읽음 확인이 차단되어 조회 기록이 비공개로 유지됩니다."
   }
 }
