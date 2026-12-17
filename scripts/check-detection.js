@@ -22,10 +22,14 @@ const tiktokGuardSource = fs.readFileSync(
   path.join(__dirname, "..", "extension", "shared", "tiktok-guard.js"),
   "utf8"
 );
+const messengerGuardSource = fs.readFileSync(
+  path.join(__dirname, "..", "extension", "shared", "messenger-guard.js"),
+  "utf8"
+);
 const zlib = require("node:zlib");
 
 const makeEnv = (hostname) => {
-  const calls = { fetch: [], xhrSend: [], beacon: [], socketSend: [], posted: [] };
+  const calls = { fetch: [], xhrSend: [], beacon: [], socketSend: [], posted: [], workerPost: [] };
   const listeners = {};
 
   class FakeXHR {
@@ -82,7 +86,20 @@ const makeEnv = (hostname) => {
     },
   };
 
+  class FakeWorker {
+    postMessage(message) {
+      calls.workerPost.push(message);
+    }
+  }
+  class FakeMessagePort {
+    postMessage(message) {
+      calls.workerPost.push(message);
+    }
+  }
+
   const sandbox = {
+    Worker: FakeWorker,
+    MessagePort: FakeMessagePort,
     window: windowObj,
     navigator: navigatorObj,
     XMLHttpRequest: FakeXHR,
@@ -106,13 +123,14 @@ const makeEnv = (hostname) => {
   vm.createContext(sandbox);
   vm.runInContext(whatsappGuardSource, sandbox);
   vm.runInContext(tiktokGuardSource, sandbox);
+  vm.runInContext(messengerGuardSource, sandbox);
   vm.runInContext(injectSource, sandbox);
 
   const emitMessage = (data) => {
     (listeners.message || []).forEach((fn) => fn({ source: windowObj, data }));
   };
 
-  return { window: windowObj, navigator: navigatorObj, calls, FakeXHR, emitMessage };
+  return { window: windowObj, navigator: navigatorObj, calls, FakeXHR, FakeWorker, emitMessage };
 };
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
@@ -549,6 +567,111 @@ test("tiktok story list request passes through", async () => {
   );
   assert.equal(env.calls.fetch.length, 1);
 });
+
+
+const markReadTask = {
+  label: "21",
+  payload: JSON.stringify({
+    thread_id: "123",
+    last_read_watermark_ts: 1777858343000,
+    sync_group: 1,
+  }),
+  queue_name: "mrq.123",
+};
+const sendTask = {
+  label: "46",
+  payload: JSON.stringify({ thread_id: "123", text: "hello" }),
+  queue_name: "msq.123",
+};
+const mqttPublish = (topic, payloadObject) => {
+  const topicBytes = new TextEncoder().encode(topic);
+  const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
+  const body = new Uint8Array(2 + topicBytes.length + payload.length);
+  body[0] = topicBytes.length >> 8;
+  body[1] = topicBytes.length & 0xff;
+  body.set(topicBytes, 2);
+  body.set(payload, 2 + topicBytes.length);
+  const remaining = [];
+  let rest = body.length;
+  do {
+    let byte = rest % 128;
+    rest = Math.floor(rest / 128);
+    if (rest > 0) byte |= 0x80;
+    remaining.push(byte);
+  } while (rest > 0);
+  const frame = new Uint8Array(1 + remaining.length + body.length);
+  frame[0] = 0x30;
+  frame.set(remaining, 1);
+  frame.set(body, 1 + remaining.length);
+  return frame;
+};
+const mqttPayload = (frame) => {
+  let pos = 1;
+  while (frame[pos] & 0x80) pos += 1;
+  pos += 1;
+  const topicLength = (frame[pos] << 8) | frame[pos + 1];
+  pos += 2 + topicLength;
+  return JSON.parse(new TextDecoder().decode(frame.subarray(pos)));
+};
+
+test("messenger MQTT mixed batch strips mark-read, keeps send", async () => {
+  const env = makeEnv("www.messenger.com");
+  const socket = new env.window.WebSocket("wss://edge-chat.messenger.com/chat");
+  socket.send(
+    mqttPublish("/ls_req", {
+      type: 3,
+      payload: { tasks: [sendTask, markReadTask] },
+    }).buffer
+  );
+  assert.equal(env.calls.socketSend.length, 1);
+  const sent = mqttPayload(new Uint8Array(env.calls.socketSend[0]));
+  assert.equal(sent.payload.tasks.length, 1);
+  assert.equal(sent.payload.tasks[0].label, "46");
+});
+
+test("messenger MQTT mark-read-only batch drops", async () => {
+  const env = makeEnv("www.messenger.com");
+  const socket = new env.window.WebSocket("wss://edge-chat.messenger.com/chat");
+  socket.send(
+    mqttPublish("/ls_req", { type: 3, payload: { tasks: [markReadTask] } }).buffer
+  );
+  assert.equal(env.calls.socketSend.length, 0);
+});
+
+test("messenger worker bridge strips mark-read task", async () => {
+  const env = makeEnv("www.facebook.com");
+  const worker = new env.FakeWorker();
+  worker.postMessage({ command: "issueTasks", tasks: [sendTask, markReadTask] });
+  assert.equal(env.calls.workerPost.length, 1);
+  assert.equal(env.calls.workerPost[0].tasks.length, 1);
+  assert.equal(env.calls.workerPost[0].tasks[0].label, "46");
+});
+
+test("messenger HTTP ls_req mark-read batch blocks", async () => {
+  const env = makeEnv("www.messenger.com");
+  const body = new URLSearchParams({
+    payload: JSON.stringify({ tasks: [markReadTask] }),
+  }).toString();
+  const res = await env.window.fetch("https://www.messenger.com/ls_req", {
+    method: "POST",
+    body,
+  });
+  assert.equal(env.calls.fetch.length, 0);
+  assert.equal(res.status, 200);
+});
+
+test("messenger send-only batch passes through untouched", async () => {
+  const env = makeEnv("www.messenger.com");
+  const socket = new env.window.WebSocket("wss://edge-chat.messenger.com/chat");
+  const frame = mqttPublish("/ls_req", {
+    type: 3,
+    payload: { tasks: [sendTask] },
+  });
+  socket.send(frame.buffer);
+  assert.equal(env.calls.socketSend.length, 1);
+  assert.deepEqual(new Uint8Array(env.calls.socketSend[0]), frame);
+});
+
 
 test("non-supported host passes through", async () => {
   const env = makeEnv("example.com");

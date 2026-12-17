@@ -57,6 +57,17 @@
         bodyPatterns: /a^/,
       },
       {
+        // Read receipts are Lightspeed tasks handled by
+        // messenger-guard.js; these patterns cover the legacy endpoint
+        // and friendly names if they ever appear over HTTP.
+        name: "messenger",
+        hostPattern: /(^|\.)messenger\.com$/i,
+        graphQLPatterns: [/\/api\/graphql/i, /\/graphql/i],
+        urlPatterns: /change_read_status/i,
+        bodyPatterns:
+          /LSMarkThreadRead|MWMarkThreadRead|MarkThreadAsRead|direct_message_thread_update_seen_state/i,
+      },
+      {
         // Read receipts travel inside Noise-encrypted WebSocket frames and
         // are handled by whatsapp-guard.js, not by the HTTP patterns below.
         name: "whatsapp",
@@ -442,6 +453,28 @@
     }
   }
 
+  let messengerGuardInstalled = false;
+  const messengerHost =
+    platform &&
+    (platform.name === "facebook" || platform.name === "messenger");
+  const mawProxyHost =
+    window.location && window.location.hostname === "www.fbsbx.com";
+  if (
+    (messengerHost || mawProxyHost) &&
+    window.__igav_messenger_guard &&
+    typeof window.__igav_messenger_guard.install === "function"
+  ) {
+    try {
+      messengerGuardInstalled = window.__igav_messenger_guard.install({
+        isEnabled: () => enabled,
+        notifyBlocked,
+        log,
+      });
+    } catch (e) {
+      log("Error installing Messenger guard:", e);
+    }
+  }
+
   const protectOverrides = () => {
     try {
       Object.defineProperty(window, "fetch", {
@@ -464,7 +497,7 @@
         });
       }
 
-      if ((whatsappGuardInstalled || tiktokGuardInstalled) && window.WebSocket) {
+      if ((whatsappGuardInstalled || tiktokGuardInstalled || messengerGuardInstalled) && window.WebSocket) {
         Object.defineProperty(window, "WebSocket", {
           value: window.WebSocket,
           writable: false,

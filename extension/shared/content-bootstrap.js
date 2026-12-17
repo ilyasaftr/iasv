@@ -129,6 +129,7 @@
     // that installs it on WhatsApp Web.
     injectScript("shared/whatsapp-guard.js");
     injectScript("shared/tiktok-guard.js");
+    injectScript("shared/messenger-guard.js");
     injectScript("shared/inject.js");
   }
 
